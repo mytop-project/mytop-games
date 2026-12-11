@@ -193,14 +193,18 @@ pub fn title_and_version(name: &str) -> (String, Option<String>) {
     static BRACKETS: OnceLock<Regex> = OnceLock::new();
     static MARKED: OnceLock<Regex> = OnceLock::new();
     static DOTTED: OnceLock<Regex> = OnceLock::new();
+    static SPACED: OnceLock<Regex> = OnceLock::new();
     let unbracketed = regex(&BRACKETS, r"\[[^\]]*\]|\([^)]*\)").replace_all(name, " ").into_owned();
     let mut s = strip_noise(&unbracketed);
     let mut version = None;
     let found = regex(&MARKED, r"(?i)(?:^|[-_ ])(?:v|ver\.?|version)\s*(\d+(?:[._]\d+)*[a-z0-9.]*)")
         .captures(&s)
-        .or_else(|| regex(&DOTTED, r"(?i)[-_ ](\d+\.\d+(?:[._]\d+)*[a-z0-9.]*)").captures(&s));
+        .or_else(|| regex(&DOTTED, r"(?i)[-_ ](\d+\.\d+(?:[._]\d+)*[a-z0-9.]*)").captures(&s))
+        // A version written with spaces or underscores for its dots, at the end of the name
+        // (`love of magic book3 0 5 11c`): three or four short numbers, the last one a build letter at most.
+        .or_else(|| regex(&SPACED, r"(?i)[ _](\d{1,3}(?:[ _]\d{1,3}){2,3}[a-z]?)$").captures(&s));
     if let Some((all, v)) = found.and_then(|c| Some((c.get(0)?, c.get(1)?))) {
-        version = Some(v.as_str().trim_end_matches('.').to_string());
+        version = Some(v.as_str().trim_end_matches('.').replace([' ', '_'], "."));
         s = strip_noise(&s[..all.start()]);
     }
     if !s.contains(' ') {
@@ -551,6 +555,14 @@ fn found(path: &Path, engine: Option<&'static str>) -> Found {
     } else {
         title_of(path)
     };
+    // A name that names no version leaves the game's own files to say one (Ren'Py's config.version, an
+    // RPG Maker package.json; a GOG install's build id), the same reader the handheld uses.
+    let version = version.or_else(|| {
+        if path.is_file() {
+            return None;
+        }
+        engines::versions::declared(path).or_else(|| engines::versions::gog_build(path))
+    });
     let key = store_key(path).or_else(|| steam::installed_key(path)).unwrap_or_else(|| title_key(&title));
     let mut f = pc_game(key, title, Some(path.to_path_buf()), "folder", 0, version);
     f.engine = engine.map(str::to_string);
@@ -702,6 +714,9 @@ mod tests {
         assert_eq!(title_and_version("Harem_Hotel-v0.20_Pre-Alpha-pc"), ("Harem Hotel".into(), Some("0.20".into())));
         assert_eq!(title_and_version("Chubby_Story_Windows_1.15.0"), ("Chubby Story".into(), Some("1.15.0".into())));
         assert_eq!(title_and_version("Robolife 2 - Nova Duty v1.71"), ("Robolife 2 - Nova Duty".into(), Some("1.71".into())));
+        assert_eq!(title_and_version("love of magic book3 0 5 11c"), ("love of magic book3".into(), Some("0.5.11c".into())));
+        assert_eq!(title_and_version("love of magic book2 1 0 8b"), ("love of magic book2".into(), Some("1.0.8b".into())));
+        assert_eq!(title_and_version("Robolife 2 - Nova Duty 2 1"), ("Robolife 2 - Nova Duty 2 1".into(), None));
         assert_eq!(title_and_version("Stardew Valley"), ("Stardew Valley".into(), None));
         assert_eq!(title_and_version("Life No.0"), ("Life No.0".into(), None));
         assert_eq!(title_and_version("Magic & Slash (MangaGamer)"), ("Magic & Slash".into(), None));

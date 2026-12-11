@@ -10,6 +10,13 @@ All notable changes to mytop-games. Versions follow [Semantic Versioning](https:
   game's own files declare, and a GOG build id). The scanner reads it by path, so a program that took both libraries
   takes one pin. mytop-engines stays at v0.1.1 for programs that have not moved (owner, 2026-12-11: "might be worth
   merging those libraries, since they're explicitly game related", then "Merge now").
+- A folder game whose name names no version takes the one its files declare (Ren'Py `config.version`, a `package.json`
+  version) or, for a GOG install, its build id, through `engines_detect::versions`, the reader the handheld uses.
+  On the owner's library this gives 15 more games a version (mytop-project/tracker#406).
+
+### Fixed
+- A version written with spaces or underscores for its dots (`love of magic book3 0 5 11c`) is read as `0.5.11c` and
+  left out of the title.
 - `scripts/check-platform-data.sh` checks both databases (`crates/scan/data` and `crates/detect/data`).
 
 ## [0.4.3]
