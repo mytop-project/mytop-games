@@ -5,6 +5,13 @@ All notable changes to mytop-games. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+### Changed
+- mytop-engines is now the `engines-detect` crate here (`crates/detect`), moved as it was plus `versions` (the version a
+  game's own files declare, and a GOG build id). The scanner reads it by path, so a program that took both libraries
+  takes one pin. mytop-engines stays at v0.1.1 for programs that have not moved (owner, 2026-12-11: "might be worth
+  merging those libraries, since they're explicitly game related", then "Merge now").
+- `scripts/check-platform-data.sh` checks both databases (`crates/scan/data` and `crates/detect/data`).
+
 ## [0.4.3]
 
 ### Changed

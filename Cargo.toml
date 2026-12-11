@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/scan"]
+members = ["crates/scan", "crates/detect"]
 
 [workspace.package]
 version = "0.4.3"

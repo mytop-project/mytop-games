@@ -25,7 +25,7 @@ regex.workspace = true
 unicode-normalization.workspace = true
 uuid.workspace = true
 # Which engine a folder was made with (mytop-project/tracker#867: detection is its own library).
-engines-detect = { git = "https://github.com/mytop-project/mytop-engines", tag = "v0.1.1" }
+engines-detect = { path = "../detect" }
 dirs.workspace = true
 # Installed applications: Store package manifests (Windows) and bundles'
 # Info.plist (macOS, XML or binary). Both parsers are tested on every system.

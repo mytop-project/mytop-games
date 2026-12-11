@@ -624,8 +624,7 @@ dependencies = [
 
 [[package]]
 name = "engines-detect"
-version = "0.1.1"
-source = "git+https://github.com/mytop-project/mytop-engines?tag=v0.1.1#72d7346dc36a8d4439f1b212a6dbd7b870d891eb"
+version = "0.4.3"
 dependencies = [
  "regex",
  "serde_json",
