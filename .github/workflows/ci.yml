@@ -96,7 +96,17 @@ jobs:
           last="$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null || true)"
           if [ -z "$last" ]; then echo "nothing released yet; nothing to compare"; exit 0; fi
           echo "comparing with $last"
-          cargo semver-checks check-release --workspace --baseline-rev "$last"
+          # A crate the last release did not have (engines-detect, moved in from mytop-engines) has nothing to compare.
+          args=()
+          for dir in crates/*/; do
+            name="$(sed -n 's/^name = "\(.*\)"$/\1/p' "${dir}Cargo.toml" | head -1)"
+            if git cat-file -e "$last:${dir}Cargo.toml" 2>/dev/null; then
+              args+=(-p "$name")
+            else
+              echo "$name is new since $last; nothing to compare"
+            fi
+          done
+          cargo semver-checks check-release "${args[@]}" --baseline-rev "$last"
 
   # droidtop-agent, built and tested with mytop-games taken from this commit (scripts/with-this-library.sh).
   droidtop-agent:
@@ -167,17 +177,18 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
-          ref=main
+          # droidtop is oniidroid since the org rename; its work lands on develop (stable is the release branch).
+          ref=develop
           # A change that droidtop must follow is one change in two repositories: a ci/ branch of the same name there
           # is built with this one.
-          if [[ "$BRANCH" == ci/* ]] && git ls-remote --exit-code --heads https://github.com/mytop-project/droidtop "refs/heads/$BRANCH" >/dev/null; then
+          if [[ "$BRANCH" == ci/* ]] && git ls-remote --exit-code --heads https://github.com/mytop-project/oniidroid "refs/heads/$BRANCH" >/dev/null; then
             ref="$BRANCH"
           fi
           echo "droidtop: $ref"
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          repository: mytop-project/droidtop
+          repository: mytop-project/oniidroid
           ref: ${{ steps.pair.outputs.ref }}
           path: droidtop
           sparse-checkout: native
