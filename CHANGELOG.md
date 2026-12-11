@@ -15,6 +15,9 @@ All notable changes to mytop-games. Versions follow [Semantic Versioning](https:
   On the owner's library this gives 15 more games a version (mytop-project/tracker#406).
 
 ### Fixed
+- A title with non-Latin letters the slug drops keeps its own key: `title2:ver18-106a6f80`, not the `title2:ver18` every
+  title ending in `ver1.8` had. Latin titles (accents and `ß` included) and titles with nothing Latin keep their keys, and
+  the old key stays an alias, so marks stored under it find the game. droidtop's `TitleKeys.keySlug` is the same function.
 - A version written with spaces or underscores for its dots (`love of magic book3 0 5 11c`) is read as `0.5.11c` and
   left out of the title.
 - `scripts/check-platform-data.sh` checks both databases (`crates/scan/data` and `crates/detect/data`).
