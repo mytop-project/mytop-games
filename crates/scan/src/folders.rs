@@ -234,7 +234,14 @@ pub fn split_run_together(title: &str) -> String {
             let lower_then_capital = prev.is_ascii_lowercase() && c.is_ascii_uppercase();
             let capital_run_ends =
                 prev.is_ascii_uppercase() && c.is_ascii_uppercase() && chars.get(i + 1).is_some_and(|n| n.is_ascii_lowercase());
-            if lower_then_capital || capital_run_ends {
+            // `Companionof` before a capital: a lower-case "of" that four lower-case letters lead is a word of
+            // its own (`CompanionofDarkness`, `ThiefofHearts`); `Proof` and `Hereof` are too short to be read so.
+            let glued_of = c == &'o'
+                && chars.get(i + 1) == Some(&'f')
+                && chars.get(i + 2).is_some_and(|n| n.is_ascii_uppercase())
+                && i >= 4
+                && chars[i - 4..i].iter().all(|l| l.is_ascii_lowercase());
+            if lower_then_capital || capital_run_ends || glued_of {
                 out.push(' ');
             }
         }
@@ -720,6 +727,14 @@ mod tests {
         assert_eq!(title_and_version("Stardew Valley"), ("Stardew Valley".into(), None));
         assert_eq!(title_and_version("Life No.0"), ("Life No.0".into(), None));
         assert_eq!(title_and_version("Magic & Slash (MangaGamer)"), ("Magic & Slash".into(), None));
+    }
+
+    #[test]
+    fn a_glued_of_is_a_word_of_its_own() {
+        assert_eq!(split_run_together("CompanionofDarkness"), "Companion of Darkness");
+        assert_eq!(split_run_together("ThiefofHearts"), "Thief of Hearts");
+        assert_eq!(split_run_together("ProofDarkness"), "Proof Darkness");
+        assert_eq!(split_run_together("Lordof"), "Lordof");
     }
 
     #[test]

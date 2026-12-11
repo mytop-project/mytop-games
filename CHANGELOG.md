@@ -15,6 +15,9 @@ All notable changes to mytop-games. Versions follow [Semantic Versioning](https:
   On the owner's library this gives 15 more games a version (mytop-project/tracker#406).
 
 ### Fixed
+- A lower-case `of` that four lower-case letters lead and a capital follows is its own word in a run-together name:
+  `CompanionofDarkness` is `Companion of Darkness`, not `Companionof Darkness`. droidtop's `GameTitleParser` does the same.
+  A game keyed by the old title gets the new key; marks stored under the glued one are not carried over.
 - A title with non-Latin letters the slug drops keeps its own key: `title2:ver18-106a6f80`, not the `title2:ver18` every
   title ending in `ver1.8` had. Latin titles (accents and `ß` included) and titles with nothing Latin keep their keys, and
   the old key stays an alias, so marks stored under it find the game. droidtop's `TitleKeys.keySlug` is the same function.
