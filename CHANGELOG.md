@@ -5,6 +5,10 @@ All notable changes to mytop-games. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+## [0.5.0-pre.1]
+
+A pre-release, for programs to move their pins onto before 0.5.0 (owner, 2026-12-11).
+
 ### Changed
 - mytop-engines is now the `engines-detect` crate here (`crates/detect`), moved as it was plus `versions` (the version a
   game's own files declare, and a GOG build id). The scanner reads it by path, so a program that took both libraries
