@@ -1,0 +1,186 @@
+pub mod droidtop_agent_scan
+pub mod droidtop_agent_scan::apps
+pub fn droidtop_agent_scan::apps::f95checker_dir() -> std::path::PathBuf
+pub fn droidtop_agent_scan::apps::ludusavi_config() -> std::path::PathBuf
+pub fn droidtop_agent_scan::apps::scan(&droidtop_agent_scan::Options) -> alloc::vec::Vec<droidtop_agent_scan::Program>
+pub mod droidtop_agent_scan::folders
+pub fn droidtop_agent_scan::folders::all_roots(&droidtop_agent_scan::Options) -> alloc::vec::Vec<(std::path::PathBuf, bool)>
+pub fn droidtop_agent_scan::folders::is_program(&str) -> bool
+pub fn droidtop_agent_scan::folders::is_structural(&str) -> bool
+pub fn droidtop_agent_scan::folders::launcher_folder(&std::path::Path) -> core::option::Option<&'static str>
+pub fn droidtop_agent_scan::folders::roots(&droidtop_agent_scan::Options) -> alloc::vec::Vec<std::path::PathBuf>
+pub fn droidtop_agent_scan::folders::same_path(&std::path::Path, &std::path::Path) -> bool
+pub fn droidtop_agent_scan::folders::scan(&droidtop_agent_scan::Options) -> core::result::Result<alloc::vec::Vec<droidtop_agent_scan::Found>, alloc::string::String>
+pub fn droidtop_agent_scan::folders::split_run_together(&str) -> alloc::string::String
+pub fn droidtop_agent_scan::folders::title_and_version(&str) -> (alloc::string::String, core::option::Option<alloc::string::String>)
+pub fn droidtop_agent_scan::folders::walk(&std::path::Path) -> alloc::vec::Vec<droidtop_agent_scan::Found>
+pub mod droidtop_agent_scan::installed
+pub mod droidtop_agent_scan::installed::bundle
+pub fn droidtop_agent_scan::installed::bundle::app(&std::path::Path, &[u8]) -> core::option::Option<droidtop_agent_scan::installed::InstalledApp>
+pub mod droidtop_agent_scan::installed::desktop
+pub fn droidtop_agent_scan::installed::desktop::app(&str, &str, bool) -> core::option::Option<droidtop_agent_scan::installed::InstalledApp>
+pub fn droidtop_agent_scan::installed::desktop::parse(&str) -> alloc::collections::btree::map::BTreeMap<alloc::string::String, alloc::string::String>
+pub mod droidtop_agent_scan::installed::linux
+pub fn droidtop_agent_scan::installed::linux::entries(&[(std::path::PathBuf, bool)]) -> alloc::vec::Vec<droidtop_agent_scan::installed::InstalledApp>
+pub fn droidtop_agent_scan::installed::linux::folders() -> alloc::vec::Vec<(std::path::PathBuf, bool)>
+pub mod droidtop_agent_scan::installed::mac
+pub fn droidtop_agent_scan::installed::mac::bundles(&[std::path::PathBuf]) -> alloc::vec::Vec<droidtop_agent_scan::installed::InstalledApp>
+pub fn droidtop_agent_scan::installed::mac::folders() -> alloc::vec::Vec<std::path::PathBuf>
+pub mod droidtop_agent_scan::installed::msix
+pub fn droidtop_agent_scan::installed::msix::app(&str, std::path::PathBuf) -> core::option::Option<droidtop_agent_scan::installed::InstalledApp>
+pub mod droidtop_agent_scan::installed::uninstall
+pub struct droidtop_agent_scan::installed::uninstall::Entry
+pub droidtop_agent_scan::installed::uninstall::Entry::display_name: core::option::Option<alloc::string::String>
+pub droidtop_agent_scan::installed::uninstall::Entry::display_version: core::option::Option<alloc::string::String>
+pub droidtop_agent_scan::installed::uninstall::Entry::install_location: core::option::Option<alloc::string::String>
+pub droidtop_agent_scan::installed::uninstall::Entry::key: alloc::string::String
+pub droidtop_agent_scan::installed::uninstall::Entry::parent_key_name: core::option::Option<alloc::string::String>
+pub droidtop_agent_scan::installed::uninstall::Entry::publisher: core::option::Option<alloc::string::String>
+pub droidtop_agent_scan::installed::uninstall::Entry::release_type: core::option::Option<alloc::string::String>
+pub droidtop_agent_scan::installed::uninstall::Entry::system_component: bool
+impl core::clone::Clone for droidtop_agent_scan::installed::uninstall::Entry
+pub fn droidtop_agent_scan::installed::uninstall::Entry::clone(&self) -> Self
+impl core::default::Default for droidtop_agent_scan::installed::uninstall::Entry
+pub fn droidtop_agent_scan::installed::uninstall::Entry::default() -> Self
+impl core::fmt::Debug for droidtop_agent_scan::installed::uninstall::Entry
+pub fn droidtop_agent_scan::installed::uninstall::Entry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn droidtop_agent_scan::installed::uninstall::app(&droidtop_agent_scan::installed::uninstall::Entry) -> core::option::Option<droidtop_agent_scan::installed::InstalledApp>
+pub struct droidtop_agent_scan::installed::InstalledApp
+pub droidtop_agent_scan::installed::InstalledApp::id: alloc::string::String
+pub droidtop_agent_scan::installed::InstalledApp::name: alloc::string::String
+pub droidtop_agent_scan::installed::InstalledApp::path: core::option::Option<std::path::PathBuf>
+pub droidtop_agent_scan::installed::InstalledApp::publisher: core::option::Option<alloc::string::String>
+pub droidtop_agent_scan::installed::InstalledApp::source: alloc::string::String
+pub droidtop_agent_scan::installed::InstalledApp::version: core::option::Option<alloc::string::String>
+impl droidtop_agent_scan::installed::InstalledApp
+pub fn droidtop_agent_scan::installed::InstalledApp::key(&self) -> alloc::string::String
+pub fn droidtop_agent_scan::installed::InstalledApp::source_label(&self) -> &'static str
+pub fn droidtop_agent_scan::installed::InstalledApp::to_library(&self) -> droidtop_agent_core::library::ScannedGame
+impl core::clone::Clone for droidtop_agent_scan::installed::InstalledApp
+pub fn droidtop_agent_scan::installed::InstalledApp::clone(&self) -> Self
+impl core::cmp::Eq for droidtop_agent_scan::installed::InstalledApp
+impl core::cmp::PartialEq for droidtop_agent_scan::installed::InstalledApp
+pub fn droidtop_agent_scan::installed::InstalledApp::eq(&self, &Self) -> bool
+impl core::fmt::Debug for droidtop_agent_scan::installed::InstalledApp
+pub fn droidtop_agent_scan::installed::InstalledApp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for droidtop_agent_scan::installed::InstalledApp
+impl serde_core::ser::Serialize for droidtop_agent_scan::installed::InstalledApp
+pub fn droidtop_agent_scan::installed::InstalledApp::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub const droidtop_agent_scan::installed::PLATFORM: &str
+pub fn droidtop_agent_scan::installed::scan(&[std::path::PathBuf]) -> alloc::vec::Vec<droidtop_agent_scan::installed::InstalledApp>
+pub mod droidtop_agent_scan::lutris
+pub fn droidtop_agent_scan::lutris::marks() -> droidtop_agent_core::library::Marks
+pub fn droidtop_agent_scan::lutris::scan(&droidtop_agent_scan::Options) -> core::result::Result<alloc::vec::Vec<droidtop_agent_scan::Found>, alloc::string::String>
+pub mod droidtop_agent_scan::prefixes
+pub fn droidtop_agent_scan::prefixes::heroic(&[std::path::PathBuf], &str) -> core::option::Option<droidtop_agent_scan::Prefix>
+pub fn droidtop_agent_scan::prefixes::heroic_dirs() -> alloc::vec::Vec<std::path::PathBuf>
+pub fn droidtop_agent_scan::prefixes::lutris(&[std::path::PathBuf], &str) -> core::option::Option<droidtop_agent_scan::Prefix>
+pub fn droidtop_agent_scan::prefixes::lutris_game_dirs() -> alloc::vec::Vec<std::path::PathBuf>
+pub fn droidtop_agent_scan::prefixes::prefix_at(&std::path::Path) -> core::option::Option<droidtop_agent_scan::Prefix>
+pub mod droidtop_agent_scan::titles
+pub const droidtop_agent_scan::titles::TITLE2: &str
+pub fn droidtop_agent_scan::titles::rekey(&mut droidtop_agent_scan::Found)
+pub fn droidtop_agent_scan::titles::slug(&str) -> alloc::string::String
+pub fn droidtop_agent_scan::titles::title_key(&str) -> alloc::string::String
+pub mod droidtop_agent_scan::vdf
+pub enum droidtop_agent_scan::vdf::Value
+pub droidtop_agent_scan::vdf::Value::Block(alloc::vec::Vec<(alloc::string::String, droidtop_agent_scan::vdf::Value)>)
+pub droidtop_agent_scan::vdf::Value::Text(alloc::string::String)
+impl droidtop_agent_scan::vdf::Value
+pub fn droidtop_agent_scan::vdf::Value::children(&self) -> &[(alloc::string::String, droidtop_agent_scan::vdf::Value)]
+pub fn droidtop_agent_scan::vdf::Value::get(&self, &str) -> core::option::Option<&droidtop_agent_scan::vdf::Value>
+pub fn droidtop_agent_scan::vdf::Value::text(&self, &str) -> core::option::Option<&str>
+impl core::clone::Clone for droidtop_agent_scan::vdf::Value
+pub fn droidtop_agent_scan::vdf::Value::clone(&self) -> Self
+impl core::cmp::PartialEq for droidtop_agent_scan::vdf::Value
+pub fn droidtop_agent_scan::vdf::Value::eq(&self, &Self) -> bool
+impl core::fmt::Debug for droidtop_agent_scan::vdf::Value
+pub fn droidtop_agent_scan::vdf::Value::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for droidtop_agent_scan::vdf::Value
+pub fn droidtop_agent_scan::vdf::parse(&str) -> droidtop_agent_scan::vdf::Value
+pub struct droidtop_agent_scan::DbCopy
+pub droidtop_agent_scan::DbCopy::conn: rusqlite::Connection
+impl droidtop_agent_scan::DbCopy
+pub fn droidtop_agent_scan::DbCopy::open(&std::path::Path) -> core::result::Result<droidtop_agent_scan::DbCopy, alloc::string::String>
+impl core::ops::drop::Drop for droidtop_agent_scan::DbCopy
+pub fn droidtop_agent_scan::DbCopy::drop(&mut self)
+#[non_exhaustive] pub struct droidtop_agent_scan::Found
+pub droidtop_agent_scan::Found::aliases: alloc::vec::Vec<alloc::string::String>
+pub droidtop_agent_scan::Found::base: core::option::Option<std::path::PathBuf>
+pub droidtop_agent_scan::Found::engine: core::option::Option<alloc::string::String>
+pub droidtop_agent_scan::Found::game: droidtop_agent_core::library::ScannedGame
+pub droidtop_agent_scan::Found::prefix: core::option::Option<droidtop_agent_scan::Prefix>
+impl droidtop_agent_scan::Found
+pub fn droidtop_agent_scan::Found::new(droidtop_agent_core::library::ScannedGame) -> droidtop_agent_scan::Found
+impl core::clone::Clone for droidtop_agent_scan::Found
+pub fn droidtop_agent_scan::Found::clone(&self) -> Self
+impl core::fmt::Debug for droidtop_agent_scan::Found
+pub fn droidtop_agent_scan::Found::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for droidtop_agent_scan::Found
+pub fn droidtop_agent_scan::Found::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub struct droidtop_agent_scan::Options
+pub droidtop_agent_scan::Options::disabled_folders: alloc::vec::Vec<std::path::PathBuf>
+pub droidtop_agent_scan::Options::disabled_sources: alloc::vec::Vec<alloc::string::String>
+pub droidtop_agent_scan::Options::game_folders: alloc::vec::Vec<std::path::PathBuf>
+pub droidtop_agent_scan::Options::rom_folders: alloc::vec::Vec<std::path::PathBuf>
+impl core::clone::Clone for droidtop_agent_scan::Options
+pub fn droidtop_agent_scan::Options::clone(&self) -> Self
+impl core::default::Default for droidtop_agent_scan::Options
+pub fn droidtop_agent_scan::Options::default() -> Self
+impl core::fmt::Debug for droidtop_agent_scan::Options
+pub fn droidtop_agent_scan::Options::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct droidtop_agent_scan::Prefix
+pub droidtop_agent_scan::Prefix::drive_c: std::path::PathBuf
+pub droidtop_agent_scan::Prefix::user: alloc::string::String
+impl core::clone::Clone for droidtop_agent_scan::Prefix
+pub fn droidtop_agent_scan::Prefix::clone(&self) -> Self
+impl core::fmt::Debug for droidtop_agent_scan::Prefix
+pub fn droidtop_agent_scan::Prefix::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for droidtop_agent_scan::Prefix
+pub fn droidtop_agent_scan::Prefix::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub struct droidtop_agent_scan::Program
+pub droidtop_agent_scan::Program::id: alloc::string::String
+pub droidtop_agent_scan::Program::name: alloc::string::String
+pub droidtop_agent_scan::Program::note: alloc::string::String
+pub droidtop_agent_scan::Program::path: std::path::PathBuf
+impl core::clone::Clone for droidtop_agent_scan::Program
+pub fn droidtop_agent_scan::Program::clone(&self) -> Self
+impl core::fmt::Debug for droidtop_agent_scan::Program
+pub fn droidtop_agent_scan::Program::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for droidtop_agent_scan::Program
+pub fn droidtop_agent_scan::Program::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub struct droidtop_agent_scan::Scan
+pub droidtop_agent_scan::Scan::apps: alloc::vec::Vec<droidtop_agent_scan::installed::InstalledApp>
+pub droidtop_agent_scan::Scan::games: alloc::vec::Vec<droidtop_agent_scan::Found>
+pub droidtop_agent_scan::Scan::problems: alloc::vec::Vec<alloc::string::String>
+pub droidtop_agent_scan::Scan::programs: alloc::vec::Vec<droidtop_agent_scan::Program>
+pub droidtop_agent_scan::Scan::sources: alloc::vec::Vec<droidtop_agent_scan::SourceReport>
+impl droidtop_agent_scan::Scan
+pub fn droidtop_agent_scan::Scan::find(&self, &str) -> core::option::Option<&droidtop_agent_scan::Found>
+pub fn droidtop_agent_scan::Scan::find_title(&self, &str) -> core::option::Option<&droidtop_agent_scan::Found>
+pub fn droidtop_agent_scan::Scan::join(&mut self, &[droidtop_agent_scan::Found])
+pub fn droidtop_agent_scan::Scan::library(&self) -> alloc::vec::Vec<droidtop_agent_core::library::ScannedGame>
+impl core::clone::Clone for droidtop_agent_scan::Scan
+pub fn droidtop_agent_scan::Scan::clone(&self) -> Self
+impl core::default::Default for droidtop_agent_scan::Scan
+pub fn droidtop_agent_scan::Scan::default() -> Self
+impl core::fmt::Debug for droidtop_agent_scan::Scan
+pub fn droidtop_agent_scan::Scan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for droidtop_agent_scan::Scan
+pub fn droidtop_agent_scan::Scan::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub struct droidtop_agent_scan::SourceReport
+pub droidtop_agent_scan::SourceReport::count: usize
+pub droidtop_agent_scan::SourceReport::enabled: bool
+pub droidtop_agent_scan::SourceReport::name: alloc::string::String
+impl core::clone::Clone for droidtop_agent_scan::SourceReport
+pub fn droidtop_agent_scan::SourceReport::clone(&self) -> Self
+impl core::fmt::Debug for droidtop_agent_scan::SourceReport
+pub fn droidtop_agent_scan::SourceReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for droidtop_agent_scan::SourceReport
+pub fn droidtop_agent_scan::SourceReport::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn droidtop_agent_scan::columns(&rusqlite::Connection, &str) -> alloc::vec::Vec<alloc::string::String>
+pub fn droidtop_agent_scan::env_dir(&str) -> core::option::Option<std::path::PathBuf>
+pub fn droidtop_agent_scan::first_dir(impl core::iter::traits::collect::IntoIterator<Item = std::path::PathBuf>) -> core::option::Option<std::path::PathBuf>
+pub fn droidtop_agent_scan::home() -> std::path::PathBuf
+pub fn droidtop_agent_scan::pc_game(alloc::string::String, alloc::string::String, core::option::Option<std::path::PathBuf>, &str, u64, core::option::Option<alloc::string::String>) -> droidtop_agent_scan::Found
+pub fn droidtop_agent_scan::scan(&droidtop_agent_scan::Options) -> droidtop_agent_scan::Scan
