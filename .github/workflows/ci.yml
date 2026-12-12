@@ -167,17 +167,18 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
-          ref=main
+          # droidtop is mytop-project/oniidroid now, and its working branch is develop.
+          ref=develop
           # A change that droidtop must follow is one change in two repositories: a ci/ branch of the same name there
           # is built with this one.
-          if [[ "$BRANCH" == ci/* ]] && git ls-remote --exit-code --heads https://github.com/mytop-project/droidtop "refs/heads/$BRANCH" >/dev/null; then
+          if [[ "$BRANCH" == ci/* ]] && git ls-remote --exit-code --heads https://github.com/mytop-project/oniidroid "refs/heads/$BRANCH" >/dev/null; then
             ref="$BRANCH"
           fi
           echo "droidtop: $ref"
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          repository: mytop-project/droidtop
+          repository: mytop-project/oniidroid
           ref: ${{ steps.pair.outputs.ref }}
           path: droidtop
           sparse-checkout: native
