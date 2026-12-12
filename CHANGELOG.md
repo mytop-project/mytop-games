@@ -5,6 +5,11 @@ All notable changes to mytop-games. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+## [0.5.0-pre.2]
+
+### Changed
+- Use mytop-sync v0.3.0 (a pre-release for the agent family to move onto; not tagged).
+
 ## [0.5.0-pre.1]
 
 A pre-release, for programs to move their pins onto before 0.5.0 (owner, 2026-12-11).

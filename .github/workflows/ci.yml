@@ -119,7 +119,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mytop-project/mytop-sync
-          ref: v0.2.4
+          ref: v0.3.0
           path: sync
           persist-credentials: false
       - name: The droidtop-agent branch this change goes with
@@ -168,7 +168,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mytop-project/mytop-sync
-          ref: v0.2.4
+          ref: v0.3.0
           path: sync
           persist-credentials: false
       - name: The droidtop branch this change goes with
