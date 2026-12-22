@@ -5,6 +5,14 @@ All notable changes to mytop-games. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+## [0.5.0]
+
+### Changed (breaking)
+- Use mytop-sync v0.4.0, which adds the `apps` protocol (Android apps following the person between paired devices,
+  mytop-project/tracker#1012). Its core types are a new minor version, so a program moves mytop-sync, this library,
+  mytop-saves and mytop-plugins together. Nothing else changed here. The engines merge that was pre-released as
+  0.5.0-pre.1 (branch ci/merge-engines) continues as the next version after this one.
+
 ## [0.4.3]
 
 ### Changed
