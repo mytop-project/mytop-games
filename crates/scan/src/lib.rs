@@ -44,6 +44,7 @@ mod linux_launchers;
 pub mod lutris;
 pub mod prefixes;
 mod roms;
+pub use roms::copy_source as rom_copy_source;
 mod steam;
 pub mod titles;
 pub mod vdf;

@@ -152,6 +152,36 @@ pub fn scan(settings: &Options) -> Result<Vec<Found>, String> {
     Ok(out)
 }
 
+/// Select exactly one standalone ROM by its advertised key, before the
+/// library scan deduplicates titles. A console directory is not a game and
+/// two different files with the same normalized identity are ambiguous.
+pub fn copy_source(settings: &Options, key: &str) -> Result<Option<Found>, String> {
+    if !key.starts_with("rom:") || settings.disabled_sources.iter().any(|source| source == "ROM folders") {
+        return Ok(None);
+    }
+    let mut matches = BTreeMap::<PathBuf, Found>::new();
+    for found in scan(settings)?.into_iter().filter(|found| found.game.key == key) {
+        let Some(path) = found.game.install.path.as_ref().map(PathBuf::from) else { continue };
+        if settings.disabled_folders.iter().any(|folder| path.starts_with(folder)) {
+            continue;
+        }
+        matches.entry(path).or_insert(found);
+    }
+    if matches.len() > 1 {
+        return Err("Several different installed ROM files match that game; select one before copying.".into());
+    }
+    let Some((path, found)) = matches.into_iter().next() else { return Ok(None) };
+    // Descriptor files reference other tracks/discs. Copying just the
+    // descriptor would make an installed-looking but unplayable game.
+    if path.extension().and_then(|ext| ext.to_str()).is_some_and(|ext| matches!(ext.to_lowercase().as_str(), "cue" | "m3u" | "gdi")) {
+        return Err("That game needs more than one ROM file; a standalone copy would be incomplete.".into());
+    }
+    if !fs::symlink_metadata(path).is_ok_and(|meta| meta.is_file()) {
+        return Ok(None);
+    }
+    Ok(Some(found))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -168,6 +198,36 @@ mod tests {
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].game.key, "rom:snes/super game usa");
         assert_eq!(found[0].game.platform.as_deref(), Some("snes"));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn copy_source_refuses_ambiguous_roms_and_disabled_paths() {
+        let root = std::env::temp_dir().join(format!("dta-rom-copy-source-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let console = root.join("snes");
+        fs::create_dir_all(console.join("versions")).unwrap();
+        fs::write(console.join("Selected.sfc"), b"one").unwrap();
+        fs::write(console.join("Sibling.sfc"), b"other").unwrap();
+        fs::write(console.join("Selected.srm"), b"save").unwrap();
+        let mut opts = Options { rom_folders: vec![root.clone(), root.clone()], ..Default::default() };
+        let key = "rom:snes/selected";
+        let found = copy_source(&opts, key).unwrap().unwrap();
+        assert_eq!(found.game.install.path.as_deref(), console.join("Selected.sfc").to_str());
+        assert!(copy_source(&opts, "title:selected").unwrap().is_none());
+        fs::write(console.join("versions/Selected.smc"), b"two").unwrap();
+        assert!(copy_source(&opts, key).unwrap_err().contains("Several different"));
+        opts.disabled_folders.push(console.join("versions"));
+        assert!(copy_source(&opts, key).unwrap().is_some());
+        opts.disabled_folders.push(root.clone());
+        assert!(copy_source(&opts, key).unwrap().is_none());
+        opts.disabled_folders.clear();
+        opts.disabled_sources.push("ROM folders".into());
+        assert!(copy_source(&opts, key).unwrap().is_none());
+        opts.disabled_sources.clear();
+        fs::create_dir(root.join("psx")).unwrap();
+        fs::write(root.join("psx/Tracks.cue"), b"descriptor").unwrap();
+        assert!(copy_source(&opts, "rom:psx/tracks").unwrap_err().contains("more than one"));
         let _ = fs::remove_dir_all(&root);
     }
 }

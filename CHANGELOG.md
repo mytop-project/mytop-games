@@ -5,6 +5,9 @@ All notable changes to mytop-games. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+### Added
+- Select a unique standalone ROM source by exact library key before deduplication. Ambiguous game variants, disabled folders, and multi-file descriptor formats are refused instead of copying an unrelated file or incomplete game.
+
 ## [0.5.0]
 
 ### Changed (breaking)
