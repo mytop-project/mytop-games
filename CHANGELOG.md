@@ -5,6 +5,11 @@ All notable changes to mytop-games. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+## [0.6.0]
+
+### Changed (breaking)
+- Align shared library identities with the mytop-sync 0.5 family. Consumers must use the corresponding versions of saves, plugins and the device agent together.
+
 ### Added
 - Select a unique standalone ROM source by exact library key before deduplication. Ambiguous game variants, disabled folders, and multi-file descriptor formats are refused instead of copying an unrelated file or incomplete game.
 
