@@ -2382,7 +2382,7 @@ dependencies = [
 [[package]]
 name = "sync-core"
 version = "0.5.0"
-source = "git+https://github.com/mytop-project/mytop-sync?rev=19463470dfb1756e9b829c6981806fe14db0a312#19463470dfb1756e9b829c6981806fe14db0a312"
+source = "git+https://github.com/mytop-project/mytop-sync?rev=1a32588fb5ece83c1d7b43766820b7297377395b#1a32588fb5ece83c1d7b43766820b7297377395b"
 dependencies = [
  "age",
  "boringtun",
