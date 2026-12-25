@@ -156,11 +156,21 @@ pub fn scan(settings: &Options) -> Result<Vec<Found>, String> {
 /// library scan deduplicates titles. A console directory is not a game and
 /// two different files with the same normalized identity are ambiguous.
 pub fn copy_source(settings: &Options, key: &str) -> Result<Option<Found>, String> {
-    if !key.starts_with("rom:") || settings.disabled_sources.iter().any(|source| source == "ROM folders") {
+    if !key.starts_with("rom:") {
         return Ok(None);
     }
+    // Both scanner sources advertise ROMs; checking only dedicated ROM roots
+    // could silently substitute a file for an advertised one in a general
+    // game folder with the same key. Preserve the pre-dedup candidates.
+    let mut candidates = Vec::new();
+    if !settings.disabled_sources.iter().any(|source| source == "ROM folders") {
+        candidates.extend(scan(settings)?);
+    }
+    if !settings.disabled_sources.iter().any(|source| source == "game folders") {
+        candidates.extend(super::folders::scan(settings)?);
+    }
     let mut matches = BTreeMap::<PathBuf, Found>::new();
-    for found in scan(settings)?.into_iter().filter(|found| found.game.key == key) {
+    for found in candidates.into_iter().filter(|found| found.game.key == key) {
         let Some(path) = found.game.install.path.as_ref().map(PathBuf::from) else { continue };
         if settings.disabled_folders.iter().any(|folder| path.starts_with(folder)) {
             continue;
@@ -228,6 +238,26 @@ mod tests {
         fs::create_dir(root.join("psx")).unwrap();
         fs::write(root.join("psx/Tracks.cue"), b"descriptor").unwrap();
         assert!(copy_source(&opts, "rom:psx/tracks").unwrap_err().contains("more than one"));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn copy_source_checks_both_rom_and_general_game_roots() {
+        let root = std::env::temp_dir().join(format!("dta-rom-copy-roots-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let rom = root.join("roms/snes");
+        let general = root.join("games/snes");
+        fs::create_dir_all(&rom).unwrap();
+        fs::create_dir_all(&general).unwrap();
+        fs::write(rom.join("Selected.sfc"), b"dedicated").unwrap();
+        fs::write(general.join("Selected.sfc"), b"general").unwrap();
+        let mut opts = Options { rom_folders: vec![root.join("roms")], game_folders: vec![root.join("games")], ..Default::default() };
+        let key = "rom:snes/selected";
+        assert!(copy_source(&opts, key).unwrap_err().contains("Several different"));
+        opts.disabled_sources.push("game folders".into());
+        assert_eq!(copy_source(&opts, key).unwrap().unwrap().game.install.path.as_deref(), rom.join("Selected.sfc").to_str());
+        opts.disabled_sources = vec!["ROM folders".into()];
+        assert_eq!(copy_source(&opts, key).unwrap().unwrap().game.install.path.as_deref(), general.join("Selected.sfc").to_str());
         let _ = fs::remove_dir_all(&root);
     }
 }
