@@ -124,36 +124,17 @@ jobs:
         with:
           path: lib
           persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: mytop-project/mytop-sync
-          ref: v0.2.4
-          path: sync
-          persist-credentials: false
-      - name: The droidtop-agent branch this change goes with
-        id: pair
-        shell: bash
-        env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: |
-          ref=main
-          # A change that droidtop-agent must follow is one change in two repositories: a ci/ branch of the same name there
-          # is built with this one. While droidtop-agent's half of such a change has not landed,
-          # .github/users-build-ref names its branch, so main and the release build against it.
-          named="$(cat lib/.github/users-build-ref 2>/dev/null | tr -d '[:space:]' || true)"
-          if [[ "$BRANCH" == ci/* ]] && git ls-remote --exit-code --heads https://github.com/mytop-project/droidtop-agent "refs/heads/$BRANCH" >/dev/null; then
-            ref="$BRANCH"
-          elif [[ "$named" == ci/* ]] && git ls-remote --exit-code --heads https://github.com/mytop-project/droidtop-agent "refs/heads/$named" >/dev/null; then
-            ref="$named"
-          fi
-          echo "droidtop-agent: $ref"
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      # Exact canonical/public develop consumer receipt. Update only after its new dependency closure qualifies.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mytop-project/droidtop-agent
-          ref: ${{ steps.pair.outputs.ref }}
+          ref: 874b696c53dd57de2e9ceff9c0d1fa4bb3c4027f
           path: agent
           persist-credentials: false
+      - name: Verify exact consumer and shared Sync family
+        run: |
+          test "$(git -C agent rev-parse HEAD)" = 874b696c53dd57de2e9ceff9c0d1fa4bb3c4027f
+          python3 lib/scripts/check-consumer-sync.py lib/Cargo.lock agent/Cargo.lock
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         with:
@@ -162,7 +143,7 @@ jobs:
       - name: Install libpam for the stream test
         run: sudo apt-get update && sudo apt-get install -y libpam0g-dev
       - name: Build and test droidtop-agent against this commit
-        run: SYNC_DIR="$GITHUB_WORKSPACE/sync" lib/scripts/with-this-library.sh agent test --workspace --no-fail-fast
+        run: lib/scripts/with-this-library.sh agent test --workspace --no-fail-fast
 
   # droidtop's native library (droidtop native/, libdroidtop_agent.so), built and tested with mytop-games taken from this
   # commit, on the runner and for both Android ABIs as droidtop's build-scripts/build-agent-lib.sh does.
@@ -173,34 +154,18 @@ jobs:
         with:
           path: lib
           persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          repository: mytop-project/mytop-sync
-          ref: v0.2.4
-          path: sync
-          persist-credentials: false
-      - name: The droidtop branch this change goes with
-        id: pair
-        shell: bash
-        env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: |
-          # droidtop is mytop-project/oniidroid now, and its working branch is develop.
-          ref=develop
-          # A change that droidtop must follow is one change in two repositories: a ci/ branch of the same name there
-          # is built with this one.
-          if [[ "$BRANCH" == ci/* ]] && git ls-remote --exit-code --heads https://github.com/mytop-project/oniidroid "refs/heads/$BRANCH" >/dev/null; then
-            ref="$BRANCH"
-          fi
-          echo "droidtop: $ref"
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      # Exact canonical/public develop consumer receipt, with its coherent native dependency closure.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mytop-project/oniidroid
-          ref: ${{ steps.pair.outputs.ref }}
+          ref: 0ff1968d13d6d82260daa34868405985f4f67ecb
           path: droidtop
           sparse-checkout: native
           persist-credentials: false
+      - name: Verify exact consumer and shared Sync family
+        run: |
+          test "$(git -C droidtop rev-parse HEAD)" = 0ff1968d13d6d82260daa34868405985f4f67ecb
+          python3 lib/scripts/check-consumer-sync.py lib/Cargo.lock droidtop/native/Cargo.lock
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           targets: aarch64-linux-android, x86_64-linux-android
@@ -208,7 +173,7 @@ jobs:
         with:
           workspaces: droidtop/native
       - name: Test droidtop's native library against this commit
-        run: SYNC_DIR="$GITHUB_WORKSPACE/sync" lib/scripts/with-this-library.sh droidtop/native test --locked
+        run: lib/scripts/with-this-library.sh droidtop/native test --locked
       - name: Build it for arm64-v8a and x86_64
         shell: bash
         run: |
@@ -222,7 +187,7 @@ jobs:
           export AR_aarch64_linux_android="$bin/llvm-ar"
           export AR_x86_64_linux_android="$bin/llvm-ar"
           for target in aarch64-linux-android x86_64-linux-android; do
-            SYNC_DIR="$GITHUB_WORKSPACE/sync" lib/scripts/with-this-library.sh droidtop/native build --release --target "$target"
+            lib/scripts/with-this-library.sh droidtop/native build --release --target "$target"
           done
           ls -l droidtop/native/target/*-linux-android/release/libdroidtop_agent.so 2>/dev/null || true
 

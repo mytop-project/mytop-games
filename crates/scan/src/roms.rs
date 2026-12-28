@@ -245,8 +245,8 @@ mod tests {
     fn copy_source_checks_both_rom_and_general_game_roots() {
         let root = std::env::temp_dir().join(format!("dta-rom-copy-roots-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
-        let rom = root.join("roms/snes");
-        let general = root.join("games/snes");
+        let rom = root.join("roms").join("snes");
+        let general = root.join("games").join("snes");
         fs::create_dir_all(&rom).unwrap();
         fs::create_dir_all(&general).unwrap();
         fs::write(rom.join("Selected.sfc"), b"dedicated").unwrap();

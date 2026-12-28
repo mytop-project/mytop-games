@@ -183,4 +183,5 @@ pub fn droidtop_agent_scan::env_dir(&str) -> core::option::Option<std::path::Pat
 pub fn droidtop_agent_scan::first_dir(impl core::iter::traits::collect::IntoIterator<Item = std::path::PathBuf>) -> core::option::Option<std::path::PathBuf>
 pub fn droidtop_agent_scan::home() -> std::path::PathBuf
 pub fn droidtop_agent_scan::pc_game(alloc::string::String, alloc::string::String, core::option::Option<std::path::PathBuf>, &str, u64, core::option::Option<alloc::string::String>) -> droidtop_agent_scan::Found
+pub fn droidtop_agent_scan::rom_copy_source(&droidtop_agent_scan::Options, &str) -> core::result::Result<core::option::Option<droidtop_agent_scan::Found>, alloc::string::String>
 pub fn droidtop_agent_scan::scan(&droidtop_agent_scan::Options) -> droidtop_agent_scan::Scan
