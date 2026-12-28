@@ -168,21 +168,36 @@ fn is_engine_folder(name: &str) -> bool {
 /// A folder named for a part or a version of one game (`Chap3+`, `Week 2`,
 /// `Part II`, `12.0-scrappy`): droidtop's `GameNaming.isStructuralFolderName`.
 pub fn is_structural(raw: &str) -> bool {
+    static VERSION: OnceLock<Regex> = OnceLock::new();
+    let name = structural_name(raw);
+    !is_engine_folder(&name)
+        && (regex(&VERSION, r"(?i)^(?:(?:version|ver|v)[\s._-]*)?\d+[._]\d").is_match(&name)
+            || part_order(raw).is_some())
+}
+
+fn structural_name(raw: &str) -> String {
     static BRACKETS: OnceLock<Regex> = OnceLock::new();
+    regex(&BRACKETS, r"[\[({][^\])}]*[\])}]").replace_all(raw, " ").trim().to_string()
+}
+
+fn part_order(raw: &str) -> Option<u32> {
     static PART: OnceLock<Regex> = OnceLock::new();
     static ROMAN: OnceLock<Regex> = OnceLock::new();
-    static VERSION: OnceLock<Regex> = OnceLock::new();
-    let name = regex(&BRACKETS, r"[\[({][^\])}]*[\])}]").replace_all(raw, " ").trim().to_string();
-    if is_engine_folder(&name) {
-        return false;
-    }
-    if regex(&VERSION, r"^\d+\.\d").is_match(&name) {
-        return true;
-    }
+    static WORD: OnceLock<Regex> = OnceLock::new();
+    let name = structural_name(raw);
     let words = r"chap(?:ter)?|chp|part|week|act|episode|ep|season|vol(?:ume)?|day|disc|disk|book|bk|pt";
-    let part = regex(&PART, &format!(r"(?i)^(?:{words})\.?\s*\W*\d"));
-    let roman = regex(&ROMAN, &format!(r"^(?i:{words})\.?\s*[IVX]{{1,4}}[\s\-_+.]*$"));
-    part.is_match(&name) || roman.is_match(&name)
+    if let Some(caps) = regex(&PART, &format!(r"(?i)^(?:{words})[\s._-]*(\d+)")).captures(&name) {
+        return caps[1].parse().ok();
+    }
+    if let Some(caps) = regex(&ROMAN, &format!(r"^(?i:{words})[\s._-]*([IVX]{{1,4}})[\s\-_+.]*$")).captures(&name) {
+        const ROMANS: &[&str] = &["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV"];
+        return ROMANS.iter().position(|r| *r == &caps[1]).map(|i| i as u32 + 1);
+    }
+    if let Some(caps) = regex(&WORD, &format!(r"(?i)^(?:{words})[\s._-]*(one|two|three|four|five|six|seven|eight|nine|ten)[\s\-_+.]*$")).captures(&name) {
+        const WORDS: &[&str] = &["one","two","three","four","five","six","seven","eight","nine","ten"];
+        return WORDS.iter().position(|r| caps[1].eq_ignore_ascii_case(r)).map(|i| i as u32 + 1);
+    }
+    None
 }
 
 /// A folder's name read as a title and a version, the way downloads name
@@ -482,6 +497,7 @@ impl Walk {
             return vec![Hit::Game { display: dir.to_path_buf(), engine: None, precise: true, wrapped: false }];
         }
         let mut below = Vec::new();
+        let mut playable_parts = std::collections::HashSet::new();
         for d in &l.dirs {
             let child = dir.join(d);
             if self.skipped(&child) {
@@ -497,7 +513,13 @@ impl Walk {
                 }
             }
             if child_depth <= MAX_DEPTH {
-                below.extend(self.visit(&child, child_depth));
+                let hits = self.visit(&child, child_depth);
+                if hits.iter().any(|hit| matches!(hit, Hit::Game { .. })) {
+                    if let Some(order) = part_order(d) {
+                        playable_parts.insert(order);
+                    }
+                }
+                below.extend(hits);
             }
         }
         let engine_games: Vec<&Hit> = below.iter().filter(|h| matches!(h, Hit::Game { engine: Some(_), .. })).collect();
@@ -510,6 +532,7 @@ impl Walk {
             && !is_structural(&name_of(dir))
             && !self.inside_store_tree(dir)
             && !holds_games()
+            && playable_parts.len() < 2
         {
             below.retain(|h| matches!(h, Hit::Ready(_)));
             below.push(Hit::Game { display: dir.to_path_buf(), engine: None, precise: true, wrapped: false });
@@ -518,7 +541,7 @@ impl Walk {
         // One game directly inside, named after this folder or beside its files: this folder is the game.
         if let [Hit::Game { display, engine: Some(engine), precise: true, wrapped: false }] = engine_games.as_slice() {
             let named_after = name_key(&name_of(display)).starts_with(&name_key(&name_of(dir)));
-            if display.parent() == Some(dir) && (named_after || (own_files && !self.inside_store_tree(dir))) {
+            if display.parent() == Some(dir) && part_order(&name_of(display)).is_none() && (named_after || (own_files && !self.inside_store_tree(dir))) {
                 let engine = *engine;
                 below.retain(|h| !matches!(h, Hit::Game { engine: Some(_), .. }));
                 below.push(Hit::Game { display: dir.to_path_buf(), engine: Some(engine), precise: true, wrapped: true });
@@ -717,6 +740,22 @@ mod tests {
         assert!(!is_structural("Thief of Hearts"));
         assert!(!is_structural("game"));
         assert!(!is_structural("Day One Something"));
+    }
+
+    #[test]
+    fn multipart_series_with_own_files_retains_distinct_playable_parts() {
+        assert!(is_structural("Part_1"));
+        assert!(is_structural("Chapter-2"));
+        assert!(is_structural("Book_Three"));
+        assert!(!is_structural("Counterpart 2"));
+        let root = tree("multipart-series", &[
+            "Series/README.txt", "Series/Part_1/FirstGame.exe",
+            "Series/Part_2/1.1/SecondGame.exe",
+            "Single Game/README.txt", "Single Game/Binaries/Win64/Main.exe",
+            "Single Game/Part1/notes.txt", "Single Game/Part2/notes.txt",
+        ]);
+        let paths: Vec<_> = found_in(&root).into_iter().map(|f| f.0).collect();
+        assert_eq!(paths, ["Series/Part_1", "Series/Part_2/1.1", "Single Game"]);
     }
 
     #[test]
