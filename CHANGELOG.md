@@ -3,6 +3,12 @@
 All notable changes to mytop-games. Versions follow [Semantic Versioning](https://semver.org/)
 (in 0.x, only a new minor version may break the interface; CI's `semver` job enforces it).
 
+## [0.7.0]
+
+### Changed (breaking)
+- Moves with mytop-sync 0.6.0, which calls windowcast's identity and pairing in the shared library libonii-windowcast through `onii-windowcast-rs` (mytop-project/tracker#1035, dynamic linking). `PeerId` in mytop-sync's types is now `onii_windowcast_rs::PeerId`; consumers update the family together. This crate's own interface is unchanged.
+- Building or running anything that uses it needs libonii-windowcast 0.41 (the `libonii-windowcast0.41` package on Linux, `onii_windowcast.dll` on Windows, the APK's own `libonii_windowcast.so` on Android); `scripts/stage-windowcast-lib.sh` builds it for this checkout's tests and CI.
+
 ## [0.6.1]
 
 ### Changed

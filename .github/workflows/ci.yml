@@ -46,6 +46,11 @@ jobs:
         with:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      # windowcast's identity and pairing are called in the shared library libonii-windowcast
+      # (mytop-project/tracker#1035): it is built first, at the commit Cargo.toml pins.
+      - name: Stage libonii-windowcast
+        shell: bash
+        run: scripts/stage-windowcast-lib.sh
       - name: Format check
         if: runner.os == 'Linux'
         run: cargo fmt --all -- --check
@@ -68,6 +73,11 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      # windowcast's identity and pairing are called in the shared library libonii-windowcast
+      # (mytop-project/tracker#1035): it is built first, at the commit Cargo.toml pins.
+      - name: Stage libonii-windowcast
+        shell: bash
+        run: scripts/stage-windowcast-lib.sh
       - name: Clippy
         run: cargo clippy --workspace --all-targets --keep-going -- -D warnings
       - name: Test
@@ -139,6 +149,8 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         with:
           workspaces: agent
+      - name: Stage libonii-windowcast
+        run: lib/scripts/stage-windowcast-lib.sh
       # Match the exact pinned agent's native test environment; the current stream crate uses PipeWire and Wayland.
       - name: Install agent native build dependencies
         run: sudo apt-get update && sudo apt-get install -y libwayland-dev libxkbcommon-dev libpulse-dev libpipewire-0.3-dev libclang-dev pkg-config libpam0g-dev libkrb5-dev
@@ -172,6 +184,8 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         with:
           workspaces: droidtop/native
+      - name: Stage libonii-windowcast
+        run: lib/scripts/stage-windowcast-lib.sh
       - name: Test droidtop's native library against this commit
         run: lib/scripts/with-this-library.sh droidtop/native test --locked
       - name: Build it for arm64-v8a and x86_64
@@ -187,7 +201,7 @@ jobs:
           export AR_aarch64_linux_android="$bin/llvm-ar"
           export AR_x86_64_linux_android="$bin/llvm-ar"
           for target in aarch64-linux-android x86_64-linux-android; do
-            lib/scripts/with-this-library.sh droidtop/native build --release --target "$target"
+            ONII_WINDOWCAST_LIB_DIR="$(lib/scripts/stage-windowcast-lib.sh "$target")" lib/scripts/with-this-library.sh droidtop/native build --release --target "$target"
           done
           ls -l droidtop/native/target/*-linux-android/release/libdroidtop_agent.so 2>/dev/null || true
 
