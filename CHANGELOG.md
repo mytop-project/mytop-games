@@ -3,7 +3,10 @@
 All notable changes to mytop-games. Versions follow [Semantic Versioning](https://semver.org/)
 (in 0.x, only a new minor version may break the interface; CI's `semver` job enforces it).
 
-## [Unreleased]
+## [0.6.1]
+
+### Changed
+- Qualify and publish the same source through unstable, testing and stable channels; preserve existing version tags. The public API is unchanged.
 
 ## [0.6.0]
 
