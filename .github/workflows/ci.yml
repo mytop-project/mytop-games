@@ -138,7 +138,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mytop-project/droidtop-agent
-          ref: 874b696c53dd57de2e9ceff9c0d1fa4bb3c4027f
+          ref: e2db956697ab1075183d7b7ff9865644d366c8b4
           path: agent
           persist-credentials: false
       - name: Verify exact consumer and shared Sync family
