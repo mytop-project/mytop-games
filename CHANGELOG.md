@@ -3,6 +3,11 @@
 All notable changes to mytop-games. Versions follow [Semantic Versioning](https://semver.org/)
 (in 0.x, only a new minor version may break the interface; CI's `semver` job enforces it).
 
+## [Unreleased]
+
+### Changed
+- Pins mytop-sync e0cef54 (0.6.2, libonii-sync) instead of e6bb104, so a program that links libonii-sync through `onii-sync-rs` has one sync-core in its graph and this crate's types match the library's (mytop-project/tracker#1035, #1041 slice C). No interface change.
+
 ## [0.7.0]
 
 ### Changed (breaking)
