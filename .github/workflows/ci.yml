@@ -143,7 +143,7 @@ jobs:
           persist-credentials: false
       - name: Verify exact consumer and shared Sync family
         run: |
-          test "$(git -C agent rev-parse HEAD)" = 874b696c53dd57de2e9ceff9c0d1fa4bb3c4027f
+          test "$(git -C agent rev-parse HEAD)" = e2db956697ab1075183d7b7ff9865644d366c8b4
           python3 lib/scripts/check-consumer-sync.py lib/Cargo.lock agent/Cargo.lock
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
