@@ -138,12 +138,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mytop-project/droidtop-agent
-          ref: e2db956697ab1075183d7b7ff9865644d366c8b4
+          ref: cb9baf2911f890e8cc544d6d740c69740e68d69b
           path: agent
           persist-credentials: false
       - name: Verify exact consumer and shared Sync family
         run: |
-          test "$(git -C agent rev-parse HEAD)" = e2db956697ab1075183d7b7ff9865644d366c8b4
+          test "$(git -C agent rev-parse HEAD)" = cb9baf2911f890e8cc544d6d740c69740e68d69b
           python3 lib/scripts/check-consumer-sync.py lib/Cargo.lock agent/Cargo.lock
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
@@ -154,6 +154,10 @@ jobs:
       # Match the exact pinned agent's native test environment; the current stream crate uses PipeWire and Wayland.
       - name: Install agent native build dependencies
         run: sudo apt-get update && sudo apt-get install -y libwayland-dev libxkbcommon-dev libpulse-dev libpipewire-0.3-dev libclang-dev pkg-config libpam0g-dev libkrb5-dev
+      # The Agent calls libonii-sync (mytop-project/tracker#1041): its own script builds the library at the mytop-sync
+      # commit it pins, with libonii-net beside it.
+      - name: Stage libonii-sync for droidtop-agent
+        run: agent/scripts/stage-sync-lib.sh
       - name: Build and test droidtop-agent against this commit
         run: lib/scripts/with-this-library.sh agent test --workspace --no-fail-fast
 
