@@ -12,7 +12,7 @@ name = "droidtop_agent_scan"
 path = "src/lib.rs"
 
 [dependencies]
-droidtop-agent-core = { package = "sync-core", git = "https://github.com/mytop-project/mytop-sync", rev = "e0cef545f99bc55d839987e8c4304312b76de109" }
+droidtop-agent-core = { package = "sync-core", git = "https://github.com/mytop-project/mytop-sync", rev = "0d2f84234234d06edda1d6c40d1739692d2fbc0f" }
 serde.workspace = true
 serde_json.workspace = true
 # Heroic's and Lutris's YAML game configs.
